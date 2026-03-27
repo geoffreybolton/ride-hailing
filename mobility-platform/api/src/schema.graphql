@@ -1,0 +1,170 @@
+scalar DateTime
+scalar UUID
+scalar JSON
+
+"""User roles in the system."""
+enum Role { RIDER DRIVER ADMIN }
+
+"""Lifecycle states of a ride from request to completion."""
+enum RideStatus {
+  REQUESTED
+  DISPATCHING
+  DRIVER_ACCEPTED
+  EN_ROUTE
+  ARRIVED
+  IN_RIDE
+  COMPLETED
+  CANCELED
+}
+
+"""High-level payment state for a ride."""
+enum PaymentState { NONE AUTHORIZED CAPTURED CANCELED REFUNDED REQUIRES_ACTION }
+
+"""Currency amount in minor units, such as cents."""
+type Money { amount: Int!, currency: String! }
+
+"""Geographic point in WGS84 coordinates (lat, lng)."""
+type Point { lat: Float!, lng: Float! }
+input PointInput { lat: Float!, lng: Float! }
+
+"""Optional vehicle details for a driver."""
+type Vehicle { make: String, model: String, color: String, plate: String }
+
+"""Top-level user account (rider or driver)."""
+type User {
+  id: ID!
+  role: Role!
+  name: String
+  phone: String
+  rating: Float
+  driver: Driver
+  createdAt: DateTime!
+}
+
+"""Driver profile and last known state."""
+type Driver {
+  id: ID!
+  userId: ID!
+  vehicle: Vehicle
+  status: String!
+  lastLocation: Point
+  lastSeenAt: DateTime
+  rating: Float
+}
+
+"""Price quote for a potential ride."""
+type PriceQuote {
+  base: Money!
+  distance: Money!
+  time: Money!
+  surgeMultiplier: Float!
+  total: Money!
+  currency: String!
+  expiresAt: DateTime!
+}
+
+"""Core ride entity shared by rider and driver apps."""
+type Ride {
+  id: ID!
+  riderId: ID!
+  driverId: ID
+  pickup: Point!
+  dropoff: Point!
+  status: RideStatus!
+  priceQuote: Money
+  surgeMultiplier: Float
+  distanceMeters: Int
+  durationSec: Int
+  etaDriverArrivalSec: Int
+  etaDropoffSec: Int
+  routePolyline: String
+  paymentState: PaymentState!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""Offer presented to a driver during dispatch."""
+type DispatchOffer {
+  offerId: UUID!
+  ride: Ride!
+  driverEtaSec: Int!
+  expiresAt: DateTime!
+}
+
+"""Single chat message scoped to a ride."""
+type ChatMessage {
+  id: ID!
+  rideId: ID!
+  fromUserId: ID!
+  body: String!
+  sentAt: DateTime!
+}
+
+"""Sampling profile for mobile location tracking."""
+type LocationProfile {
+  inTripHz: Float!
+  idleHz: Float!
+  minDistanceMeters: Int!
+  highAccuracy: Boolean!
+  ttlSec: Int!
+}
+
+"""Mobile location config for a given role (rider or driver)."""
+type MobileConfig {
+  location: LocationProfile!
+}
+
+"""Root query type for read operations in the API."""
+type Query {
+  """Current authenticated user."""
+  me: User
+
+  """Look up a ride by ID."""
+  ride(id: ID!): Ride
+
+  """Most recent non-completed ride for the caller."""
+  myActiveRide: Ride
+
+  """Compute a price quote between two points."""
+  priceQuote(pickup: PointInput!, dropoff: PointInput!): PriceQuote
+
+  """Discover nearby drivers around a pickup point."""
+  nearbyDrivers(pickup: PointInput!, radiusMeters: Int = 3000, limit: Int = 50): [Driver!]!
+
+  """Mobile location config for a given role."""
+  mobileConfig(role: Role!): MobileConfig!
+}
+
+"""Root mutation type for write operations in the API."""
+type Mutation {
+  requestRide(input: RideRequestInput!): Ride!
+  cancelRide(rideId: ID!, reason: String, idempotencyKey: String!): Boolean!
+  goOnline(idempotencyKey: String!): Boolean!
+  goOffline(idempotencyKey: String!): Boolean!
+  acceptRide(rideId: ID!, offerId: UUID!, idempotencyKey: String!): Boolean!
+  declineOffer(rideId: ID!, offerId: UUID!): Boolean!
+  arriveAtPickup(rideId: ID!, idempotencyKey: String!): Boolean!
+  startRide(rideId: ID!, idempotencyKey: String!): Boolean!
+  completeRide(rideId: ID!, meterJSON: JSON, idempotencyKey: String!): Boolean!
+  updateVehicle(make: String, model: String, color: String, plate: String): Boolean!
+  sendChat(rideId: ID!, body: String!): ChatMessage!
+  registerDeviceToken(token: String!, platform: String!, appVersion: String): Boolean!
+  disableDeviceToken(token: String!): Boolean!
+  adminSetMobileLocationProfile(role: Role!, inTripHz: Float!, idleHz: Float!, minDistanceMeters: Int!, highAccuracy: Boolean!): Boolean!
+}
+
+input RideRequestInput {
+  pickup: PointInput!
+  dropoff: PointInput!
+  idempotencyKey: String!
+  maxWaitSec: Int = 600
+  currency: String = "USD"
+}
+
+"""Root subscription type for real-time updates."""
+type Subscription {
+  rideUpdates(rideId: ID!): Ride!
+  dispatchOffers: DispatchOffer!
+  chat(rideId: ID!): ChatMessage!
+  mobileConfigUpdated: MobileConfig!
+}

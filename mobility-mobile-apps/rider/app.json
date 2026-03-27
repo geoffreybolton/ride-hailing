@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Rider",
+    "slug": "rider",
+    "scheme": "rider",
+    "version": "1.0.0",
+    "splash": {
+      "backgroundColor": "#FFFFFF"
+    },
+    "ios": {
+      "bundleIdentifier": "com.example.rider",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "We use your location to suggest nearby pickups and show your position on the map."
+      }
+    },
+    "android": {
+      "package": "com.example.rider",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": "apikey"
+        }
+      },
+      "splash": {
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    "plugins": [
+      "expo-location"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "ffc93404-f80a-4233-b57d-1cc3fbe55f0f"
+      }
+    }
+  }
+}

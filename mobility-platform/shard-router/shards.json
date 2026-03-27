@@ -1,0 +1,29 @@
+{
+  "affRes": 5,
+  "pops": [
+    {
+      "id": "us-west-sf",
+      "name": "US West (SF)",
+      "center": { "lat": 37.7749, "lng": -122.4194 },
+      "endpoints": {
+        "graphqlHttp": "http://10.0.2.2:8080/graphql",
+        "graphqlWs": "ws://10.0.2.2:8080/graphql",
+        "ingest": "http://10.0.2.2:8081",
+        "nats": "nats://10.0.2.2:4222",
+        "redis": "redis://10.0.2.2:6379"
+      }
+    },
+    {
+      "id": "us-east-nyc",
+      "name": "US East (NYC)",
+      "center": { "lat": 40.7128, "lng": -74.0060 },
+      "endpoints": {
+        "graphqlHttp": "http://10.0.2.2:8080/graphql",
+        "graphqlWs": "ws://10.0.2.2:8080/graphql",
+        "ingest": "http://10.0.2.2:8081",
+        "nats": "nats://10.0.2.2:4222",
+        "redis": "redis://10.0.2.2:6379"
+      }
+    }
+  ]
+}

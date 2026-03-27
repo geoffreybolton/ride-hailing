@@ -1,0 +1,69 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+node_modules/
+.pnp/
+.pnp.js
+/public/dist/
+
+# testing
+coverage/
+
+# next.js
+.next/
+out/
+
+# production
+dist/
+build/
+
+# Expo and React Native caches
+.expo/
+.expo-shared/
+.metro-cache/
+web-build/
+
+# Android and iOS build artifacts
+.gradle/
+.cxx/
+local.properties
+Pods/
+DerivedData/
+
+# misc
+.DS_Store
+*.pem
+
+# IDEs and editors
+.idea/
+*.iml
+.vscode/
+
+# editor/OS autosave and temp files
+*~
+\#*\#
+.\#*
+*.swp
+*.swo
+
+# debug
+*.log
+*.log.*
+
+# local env files
+.env*
+!.env.example
+!.env.test
+
+# vercel
+.vercel
+
+# docker compose (local-only overrides)
+docker-compose.override.yml
+docker-compose.override.yaml
+compose.override.yml
+compose.override.yaml
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts

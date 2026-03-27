@@ -1,0 +1,8 @@
+# Prometheus scrape config for the mobility matching worker
+global:
+  scrape_interval: 10s
+
+scrape_configs:
+  - job_name: 'matching-worker' # scrape metrics from the matcher service
+    static_configs:
+      - targets: ['matcher:9095'] # matcher service HTTP /metrics endpoint

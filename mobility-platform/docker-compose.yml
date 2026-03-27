@@ -1,0 +1,116 @@
+# Local development stack for the mobility platform.
+# Includes Postgres with PostGIS, Redis, NATS, Valhalla, the API, ingest, matcher, push worker, and shard router services.
+services:
+  # Primary Postgres database with PostGIS for geo-enabled ride data.
+  pg:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mobility
+    ports: ["5432:5432"]
+    volumes:
+      - ./sql:/sql
+
+  # Redis for driver state, location, and matching data structures.
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+
+  # NATS for events such as match requests, ride updates, and push notifications.
+  nats:
+    image: nats:2
+    command: ["-js"]
+    ports: ["4222:4222"]
+
+  # Valhalla routing engine used for ETAs and routes.
+  valhalla:
+    image: ghcr.io/valhalla/valhalla:latest
+    # To use full routing data, mount OSM tiles or extracts. Without those, this container uses a demo config.
+    ports: ["8002:8002"]
+
+  # GraphQL API backend.
+  api:
+    image: node:20
+    working_dir: /app
+    command: ["bash","-lc","npm i && npm run dev"]
+    environment:
+      PG_URL: postgres://postgres:postgres@pg:5432/mobility
+      REDIS_URL: redis://redis:6379
+      NATS_URL: nats://nats:4222
+      ROUTER_URL: http://valhalla:8002
+      H3_RES: "9"
+      LOC_TTL_MS: "120000"
+      CLUSTER_MODE: "false"
+    volumes:
+      - ./api:/app
+      - ./shared:/shared
+    ports: ["8080:8080"]
+    depends_on: [pg, redis, nats, valhalla]
+
+  # HTTP ingest service for driver location updates.
+  ingest:
+    image: node:20
+    working_dir: /app
+    command: ["bash","-lc","npm i && npm run dev"]
+    environment:
+      REDIS_URL: redis://redis:6379
+      H3_RES: "9"
+      LOC_TTL_MS: "120000"
+      CLUSTER_MODE: "false"
+    volumes:
+      - ./ingest:/app
+      - ./shared:/shared
+    ports: ["8081:8081"]
+    depends_on: [redis]
+
+  # Matching and dispatch worker with a Prometheus metrics endpoint.
+  matcher:
+    image: node:20
+    working_dir: /app
+    command: ["bash","-lc","npm i && npm run dev"]
+    environment:
+      NATS_URL: nats://nats:4222
+      REDIS_URL: redis://redis:6379
+      PG_URL: postgres://postgres:postgres@pg:5432/mobility
+      VALHALLA_URL: http://valhalla:8002
+      H3_RES: "9"
+      OFFER_TTL_MS: "10000"
+      WAVE_SIZE: "5"
+      MAX_WAVES: "4"
+      MAX_RING: "4"
+      MAX_CANDIDATES: "60"
+      MAX_DRIVER_ETA_SEC: "900"
+      METRICS_PORT: "9095"
+      CLUSTER_MODE: "false"
+    volumes:
+      - ./matcher:/app
+      - ./shared:/shared
+    ports: ["9095:9095"]
+    depends_on: [nats, redis, pg, valhalla]
+
+  # Push worker for FCM and mobile notifications.
+  push:
+    image: node:20
+    working_dir: /app
+    command: ["bash","-lc","npm i && npm run dev"]
+    environment:
+      NATS_URL: nats://nats:4222
+      PG_URL: postgres://postgres:postgres@pg:5432/mobility
+      # GOOGLE_APPLICATIONS_CREDENTIALS or FCM_SERVICE_ACCOUNT_JSON_B64 must be set for push notifications.
+    volumes:
+      - ./push-worker:/app
+    depends_on: [nats, pg]
+
+  # Shard router that assigns clients to endpoints for each POP.
+  shard_router:
+    image: node:20
+    working_dir: /app
+    command: ["bash","-lc","npm i && npm run dev"]
+    environment:
+      PORT: 8787
+      SHARDS_FILE: ./shards.json
+      EDGE_HMAC_SECRET: supersecret
+      TICKET_TTL_SEC: 900
+    volumes:
+      - ./shard-router:/app
+    ports: ["8787:8787"]

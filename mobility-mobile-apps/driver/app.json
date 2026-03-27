@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "Driver",
+    "slug": "driver",
+    "scheme": "driver",
+    "version": "1.0.0",
+    "ios": {
+      "bundleIdentifier": "com.example.driver",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "We use your location to show your position on the map and find rides nearby.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "We use your location in the background to update your availability and trip progress.",
+        "UIBackgroundModes": [
+          "location"
+        ]
+      }
+    },
+    "android": {
+      "package": "com.example.driver",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": "apikey"
+        }
+      }
+    },
+    "plugins": [
+      "expo-location"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "67a38af6-ee4c-4990-adf4-86fe72c11e70"
+      }
+    }
+  }
+}

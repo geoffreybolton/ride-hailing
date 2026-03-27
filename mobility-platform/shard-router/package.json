@@ -1,0 +1,7 @@
+{
+  "name": "shard-router",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "node src/index.js" },
+  "dependencies": { "express": "^4.19.2", "geolib": "^3.3.4", "h3-js": "^4.1.0" }
+}

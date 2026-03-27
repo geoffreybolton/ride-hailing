@@ -1,0 +1,11 @@
+{
+  "name": "push-worker",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "node src/index.js" },
+  "dependencies": {
+    "firebase-admin": "^12.5.0",
+    "nats": "^2.21.0",
+    "pg-promise": "^11.7.0"
+  }
+}
